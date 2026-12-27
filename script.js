@@ -203,7 +203,11 @@ $$(".counter").forEach((c) => counterObs.observe(c));
   el.textContent = String(age);
 })();
 
-/* ---------- Contact form: validation + instant Web3Forms delivery ---------- */
+/* ---------- Contact form: validation + real email delivery ----------
+   Delivery uses FormSubmit (formsubmit.co) — a free relay that needs no
+   account or API key. Note: the very first submission to a new address
+   sends a one-time confirmation email; after approving it, all future
+   messages are delivered automatically.                              */
 const form = $("#contactForm");
 const status = $("#formStatus");
 const submitBtn = $("#submitBtn");
@@ -231,6 +235,7 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  // --- Send the message to the inbox ---
   submitBtn.disabled = true;
   submitBtn.textContent = "Sending…";
   status.className = "form-status";
@@ -258,7 +263,7 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     status.className = "form-status fail";
     status.innerHTML =
-      'Online sending failed. Email me directly: ' +
+      'Online sending is not active yet or failed. Email me directly: ' +
       `<a href="mailto:${CONTACT_EMAIL}?subject=Portfolio message from ${encodeURIComponent(name)}&body=${encodeURIComponent(message)}" style="color:inherit;text-decoration:underline">${CONTACT_EMAIL}</a>`;
   } finally {
     submitBtn.disabled = false;
