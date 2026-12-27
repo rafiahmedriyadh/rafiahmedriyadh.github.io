@@ -2,13 +2,9 @@
    Rafi Ahmed Riyadh — Portfolio Scripts
    =========================================================== */
 
-/* ---------- Contact email ----------
-   Messages submitted through the form are delivered to this address.
-   Delivery goes through FormSubmit (formsubmit.co) — a free service
-   that needs no account. NOTE: the FIRST message sent to a new address
-   triggers a one-time confirmation email; approve it once and all
-   future messages arrive automatically.                          */
+/* ---------- Contact email & Web3Forms Access Key ---------- */
 const CONTACT_EMAIL = "utfkut13@gmail.com";
+const WEB3FORMS_ACCESS_KEY = "6de2da27-c711-4be0-9000-2df70e0397b4";
 
 /* ---------- Portfolio data (edit / add items here) ----------
    category: "ebooks" | "covers" | "projects"
@@ -207,11 +203,7 @@ $$(".counter").forEach((c) => counterObs.observe(c));
   el.textContent = String(age);
 })();
 
-/* ---------- Contact form: validation + real email delivery ----------
-   Delivery uses FormSubmit (formsubmit.co) — a free relay that needs no
-   account or API key. Note: the very first submission to a new address
-   sends a one-time confirmation email; after approving it, all future
-   messages are delivered automatically.                              */
+/* ---------- Contact form: validation + instant Web3Forms delivery ---------- */
 const form = $("#contactForm");
 const status = $("#formStatus");
 const submitBtn = $("#submitBtn");
@@ -239,27 +231,26 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  // --- Send the message to the inbox ---
   submitBtn.disabled = true;
   submitBtn.textContent = "Sending…";
   status.className = "form-status";
   status.textContent = "";
 
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONTACT_EMAIL)}`, {
+    const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
         name: name,
         email: email,
         message: message,
-        _subject: `Portfolio message from ${name}`,
-        _replyto: email,
+        subject: `Portfolio message from ${name}`,
+        from_name: "Rafi Portfolio",
       }),
     });
-    const data = await res.json().catch(() => ({}));
-    const sent = res.ok && (data.success === "true" || data.success === true || res.status === 200);
-    if (!sent) throw new Error("Delivery failed");
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || "Delivery failed");
 
     status.className = "form-status success";
     status.textContent = `Thanks, ${name}! Your message has been sent — I'll get back to you soon.`;
@@ -267,7 +258,7 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     status.className = "form-status fail";
     status.innerHTML =
-      'Online sending is not active yet or failed. Email me directly: ' +
+      'Online sending failed. Email me directly: ' +
       `<a href="mailto:${CONTACT_EMAIL}?subject=Portfolio message from ${encodeURIComponent(name)}&body=${encodeURIComponent(message)}" style="color:inherit;text-decoration:underline">${CONTACT_EMAIL}</a>`;
   } finally {
     submitBtn.disabled = false;
